@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block login_content %}
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-header text-center mb-4">
+            <i class="fas fa-cash-register fa-4x text-primary mb-3"></i>
+            <h1 class="h3">Sistema de Caixa</h1>
+            <p class="text-muted">Faça login para continuar</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+                <label for="operador" class="form-label">Operador</label>
+                <select class="form-select" id="operador" name="operador" required>
+                    <option value="">Selecione o operador</option>
+                    {% for usuario in usuarios %}
+                    <option value="{{ usuario.nome }}">{{ usuario.nome }} - {{ usuario.perfil }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="senha" class="form-label">Senha</label>
+                <input type="password" class="form-control" id="senha" name="senha" required>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="data" class="form-label">Data</label>
+                    <input type="date" class="form-control" id="data" name="data" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="turno" class="form-label">Turno</label>
+                    <select class="form-select" id="turno" name="turno" required>
+                        <option value="">Selecione</option>
+                        <option value="MANHÃ">Manhã</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="NOITE">Noite</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="saldo_inicial" class="form-label">Valor de Abertura (R$)</label>
+                <input type="number" step="0.01" class="form-control" id="saldo_inicial" name="saldo_inicial" value="100.00" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <i class="fas fa-sign-in-alt me-2"></i>
+                Abrir Caixa e Entrar
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Set today's date
+    document.getElementById('data').valueAsDate = new Date();
+</script>
+{% endblock %}

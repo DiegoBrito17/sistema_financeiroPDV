@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório de Caixa - {{ caixa.data.strftime('%d/%m/%Y') }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .header { text-align: center; border-bottom: 3px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { margin: 0; color: #333; }
+        .info-box { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .section { margin: 30px 0; }
+        .section-title { background: #333; color: white; padding: 10px; font-weight: bold; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th { background: #e9ecef; padding: 10px; text-align: left; border: 1px solid #dee2e6; }
+        td { padding: 8px; border: 1px solid #dee2e6; }
+        .totals { background: #fff3cd; padding: 15px; margin: 20px 0; border-left: 4px solid #ffc107; }
+        .final-balance { background: #d4edda; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; color: #155724; border: 2px solid #28a745; margin-top: 30px; }
+        .text-right { text-align: right; }
+        .text-success { color: #28a745; font-weight: bold; }
+        .text-danger { color: #dc3545; font-weight: bold; }
+        .footer { margin-top: 50px; border-top: 2px solid #333; padding-top: 20px; text-align: center; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 RELATÓRIO DE FECHAMENTO DE CAIXA</h1>
+        <p>Sistema de Gestão de Caixa v2.0</p>
+    </div>
+
+    <div class="info-box">
+        <div class="info-row">
+            <strong>Data:</strong>
+            <span>{{ caixa.data.strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="info-row">
+            <strong>Turno:</strong>
+            <span>{{ caixa.turno }}</span>
+        </div>
+        <div class="info-row">
+            <strong>Operador:</strong>
+            <span>{{ caixa.operador.nome }}</span>
+        </div>
+        <div class="info-row">
+            <strong>Hora Abertura:</strong>
+            <span>{{ caixa.hora_abertura.strftime('%H:%M:%S') }}</span>
+        </div>
+        <div class="info-row">
+            <strong>Hora Fechamento:</strong>
+            <span>{{ caixa.hora_fechamento.strftime('%H:%M:%S') if caixa.hora_fechamento else 'Em aberto' }}</span>
+        </div>
+        <div class="info-row">
+            <strong>Status:</strong>
+            <span><strong>{{ caixa.status }}</strong></span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📋 SALDO INICIAL</div>
+        <div class="info-box">
+            <div class="info-row">
+                <strong>Saldo de Abertura:</strong>
+                <span class="text-success">R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">💰 ENTRADAS - VENDAS</div>
+        
+        <h4>Vendas em Mesa/Balcão ({{ caixa.vendas|length }})</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Nº</th>
+                    <th>Valor</th>
+                    <th>Nota Fiscal</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in caixa.vendas %}
+                <tr>
+                    <td>{{ venda.tipo }}</td>
+                    <td>{{ venda.numero }}</td>
+                    <td class="text-right">R$ {{ "%.2f"|format(venda.total) }}</td>
+                    <td>{% if venda.emitiu_nota %}✓ Sim{% else %}✗ Não{% endif %}</td>
+                    <td>{{ venda.observacao or '-' }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="background: #e9ecef; font-weight: bold;">
+                    <td colspan="2">TOTAL VENDAS LOJA</td>
+                    <td class="text-right text-success">R$ {{ "%.2f"|format(totais.vendas_loja) }}</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Pedidos Delivery ({{ caixa.deliveries|length }})</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Valor Pedido</th>
+                    <th>Taxa Entrega</th>
+                    <th>Total</th>
+                    <th>Motoboy</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for delivery in caixa.deliveries %}
+                <tr>
+                    <td>{{ delivery.cliente }}</td>
+                    <td class="text-right">R$ {{ "%.2f"|format(delivery.total) }}</td>
+                    <td class="text-right">R$ {{ "%.2f"|format(delivery.taxa_entrega) }}</td>
+                    <td class="text-right">R$ {{ "%.2f"|format(delivery.total + delivery.taxa_entrega) }}</td>
+                    <td>{{ delivery.motoboy.nome if delivery.motoboy else '-' }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="background: #e9ecef; font-weight: bold;">
+                    <td colspan="3">TOTAL DELIVERY</td>
+                    <td class="text-right text-success">R$ {{ "%.2f"|format(totais.vendas_delivery) }}</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="info-row">
+                <strong>💳 FORMAS DE PAGAMENTO:</strong>
+                <span></span>
+            </div>
+            <div class="info-row">
+                <span>Dinheiro:</span>
+                <span>R$ {{ "%.2f"|format(totais.dinheiro) }}</span>
+            </div>
+            <div class="info-row">
+                <span>Crédito:</span>
+                <span>R$ {{ "%.2f"|format(totais.credito) }}</span>
+            </div>
+            <div class="info-row">
+                <span>Débito:</span>
+                <span>R$ {{ "%.2f"|format(totais.debito) }}</span>
+            </div>
+            <div class="info-row">
+                <span>PIX:</span>
+                <span>R$ {{ "%.2f"|format(totais.pix) }}</span>
+            </div>
+            <div class="info-row">
+                <span>PG Online:</span>
+                <span>R$ {{ "%.2f"|format(totais.online) }}</span>
+            </div>
+            <div class="info-row" style="border-top: 2px solid #333; margin-top: 10px; padding-top: 10px;">
+                <strong>TOTAL VENDAS:</strong>
+                <strong class="text-success">R$ {{ "%.2f"|format(totais.total_vendas) }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📉 SAÍDAS - DESPESAS</div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Forma Pagamento</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for despesa in caixa.despesas %}
+                <tr>
+                    <td>{{ despesa.tipo }}</td>
+                    <td>{{ despesa.categoria.nome if despesa.categoria else '-' }}</td>
+                    <td>{{ despesa.descricao }}</td>
+                    <td class="text-right text-danger">R$ {{ "%.2f"|format(despesa.valor) }}</td>
+                    <td>{{ despesa.forma_pagamento.nome if despesa.forma_pagamento else '-' }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="background: #e9ecef; font-weight: bold;">
+                    <td colspan="3">TOTAL DESPESAS</td>
+                    <td class="text-right text-danger">R$ {{ "%.2f"|format(totais.despesas) }}</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4>Sangrias/Retiradas ({{ caixa.sangrias|length }})</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Hora</th>
+                    <th>Motivo</th>
+                    <th>Observação</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sangria in caixa.sangrias %}
+                <tr>
+                    <td>{{ sangria.data_hora.strftime('%H:%M') }}</td>
+                    <td>{{ sangria.motivo }}</td>
+                    <td>{{ sangria.observacao or '-' }}</td>
+                    <td class="text-right text-danger">R$ {{ "%.2f"|format(sangria.valor) }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="background: #e9ecef; font-weight: bold;">
+                    <td colspan="3">TOTAL SANGRIAS</td>
+                    <td class="text-right text-danger">R$ {{ "%.2f"|format(totais.sangrias) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">🧾 NOTAS FISCAIS</div>
+        <div class="info-box">
+            <div class="info-row">
+                <strong>Valor Total com Nota Fiscal:</strong>
+                <span>R$ {{ "%.2f"|format(totais.notas_fiscais) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📊 RESUMO FINANCEIRO</div>
+        <table>
+            <tr>
+                <td><strong>Saldo Inicial</strong></td>
+                <td class="text-right">R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</td>
+            </tr>
+            <tr class="text-success">
+                <td><strong>+ Total Entradas (Vendas)</strong></td>
+                <td class="text-right">R$ {{ "%.2f"|format(totais.total_vendas) }}</td>
+            </tr>
+            <tr class="text-danger">
+                <td><strong>- Total Saídas (Despesas)</strong></td>
+                <td class="text-right">R$ {{ "%.2f"|format(totais.despesas) }}</td>
+            </tr>
+            <tr class="text-danger">
+                <td><strong>- Sangrias/Retiradas</strong></td>
+                <td class="text-right">R$ {{ "%.2f"|format(totais.sangrias) }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="final-balance">
+        SALDO FINAL DO CAIXA: R$ {{ "%.2f"|format(totais.saldo_final) }}
+    </div>
+
+    <div class="footer">
+        <p>Relatório gerado pelo Sistema de Caixa v2.0</p>
+        <p>Data/Hora da impressão: {{ now().strftime('%d/%m/%Y às %H:%M:%S') }}</p>
+        <p>Operador responsável: {{ caixa.operador.nome }}</p>
+        <hr>
+        <p style="font-size: 10px;">Este documento é válido como comprovante de fechamento de caixa</p>
+    </div>
+</body>
+</html>

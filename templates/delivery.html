@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Delivery - Sistema de Caixa{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary"><i class="fas fa-motorcycle"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Total Delivery</div>
+                <div class="stat-value">R$ {{ "%.2f"|format(totais_delivery.total_delivery) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Taxas de Entrega</div>
+                <div class="stat-value">R$ {{ "%.2f"|format(totais_delivery.total_taxas) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info"><i class="fas fa-box"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Pedidos Hoje</div>
+                <div class="stat-value">{{ totais_delivery.quantidade_pedidos }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Novo Pedido - Delivery</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('novo_delivery') }}" id="formDelivery">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Cliente</label>
+                    <input type="text" class="form-control" name="cliente" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Total do Pedido (R$)</label>
+                    <input type="number" step="0.01" class="form-control" name="total" id="totalPedido" value="0" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Taxa Entrega (R$)</label>
+                    <input type="number" step="0.01" class="form-control" name="taxa_entrega" id="taxaEntrega" value="5.00">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Motoboy</label>
+                    <select class="form-select" name="motoboy_id">
+                        <option value="">Selecione</option>
+                        {% for motoboy in motoboys %}
+                        <option value="{{ motoboy.id }}">{{ motoboy.nome }} (R$ {{ "%.2f"|format(motoboy.taxa_padrao) }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="emitiu_nota" id="emitiu_nota_delivery">
+                <label class="form-check-label" for="emitiu_nota_delivery">Emitir Nota Fiscal</label>
+            </div>
+
+            <div class="payment-section">
+                <h6 class="mb-3"><i class="fas fa-credit-card me-2"></i>Formas de Pagamento</h6>
+                <div id="pagamentosDeliveryContainer">
+                    <div class="payment-row mb-2">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <select class="form-select" name="forma_pagamento_delivery[]">
+                                    <option value="">Selecione</option>
+                                    {% for forma in formas_pagamento %}
+                                    <option value="{{ forma.id }}">{{ forma.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="number" step="0.01" class="form-control payment-value-delivery" name="valor_pagamento_delivery[]" value="0">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" name="obs_pagamento_delivery[]" placeholder="Observação">
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="removerPagamentoDelivery(this)"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="adicionarPagamentoDelivery()"><i class="fas fa-plus"></i> Adicionar</button>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Observação</label>
+                <textarea class="form-control" name="observacao" rows="2"></textarea>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-check-circle me-2"></i>Registrar Delivery</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Pedidos do Dia</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Taxa</th>
+                        <th>Motoboy</th>
+                        <th>Pagamento</th>
+                        <th>Nota Fiscal</th>
+                        <th>Data/Hora</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for delivery in deliveries %}
+                    <tr>
+                        <td><strong>{{ delivery.cliente }}</strong></td>
+                        <td>R$ {{ "%.2f"|format(delivery.total) }}</td>
+                        <td>R$ {{ "%.2f"|format(delivery.taxa_entrega) }}</td>
+                        <td>{{ delivery.motoboy.nome if delivery.motoboy else '-' }}</td>
+                        <td>
+                            {% for pagamento in delivery.pagamentos %}
+                            <div><span class="badge bg-secondary">{{ pagamento.forma_pagamento.nome }}</span> R$ {{ "%.2f"|format(pagamento.valor) }}</div>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if delivery.emitiu_nota %}
+                            <span class="badge bg-success"><i class="fas fa-check"></i> Sim</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-times"></i> Não</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ delivery.data_hora.strftime('%d/%m/%Y %H:%M') }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted">Nenhum delivery registrado ainda</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function adicionarPagamentoDelivery() {
+    const container = document.getElementById('pagamentosDeliveryContainer');
+    const newRow = container.firstElementChild.cloneNode(true);
+    newRow.querySelectorAll('select, input').forEach(el => {
+        if (el.type === 'number') el.value = '0';
+        else el.value = '';
+    });
+    container.appendChild(newRow);
+}
+
+function removerPagamentoDelivery(btn) {
+    const rows = document.querySelectorAll('.payment-row');
+    if (rows.length > 1) {
+        btn.closest('.payment-row').remove();
+    }
+}
+</script>
+{% endblock %}

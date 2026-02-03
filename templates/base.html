@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Caixa{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.user_id %}
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-cash-register"></i> Caixa</h4>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ url_for('vendas') }}" class="{% if request.endpoint == 'vendas' %}active{% endif %}">
+                    <i class="fas fa-utensils"></i>
+                    <span>Vendas</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('delivery') }}" class="{% if request.endpoint == 'delivery' %}active{% endif %}">
+                    <i class="fas fa-motorcycle"></i>
+                    <span>Delivery</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('despesas') }}" class="{% if request.endpoint == 'despesas' %}active{% endif %}">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Despesas</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('sangria') }}" class="{% if request.endpoint == 'sangria' %}active{% endif %}">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Sangria</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('estoque') }}" class="{% if request.endpoint == 'estoque' %}active{% endif %}">
+                    <i class="fas fa-boxes"></i>
+                    <span>Estoque</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('relatorios') }}" class="{% if 'relatorio' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Relatórios</span>
+                </a>
+            </li>
+            {% if usuario_logado and usuario_logado.acesso_configuracoes %}
+            <li>
+                <a href="{{ url_for('admin_caixas') }}" class="{% if 'admin_caixas' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-cash-register"></i>
+                    <span>Gerenciar Caixas</span>
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <a href="{{ url_for('configuracoes') }}" class="{% if request.endpoint == 'configuracoes' %}active{% endif %}">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('fechar_caixa') }}" class="text-danger">
+                    <i class="fas fa-lock"></i>
+                    <span>Fechar Caixa</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('logout') }}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- HEADER -->
+        <div class="top-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-link" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="balance-info">
+                        <span class="balance-label">Saldo Caixa:</span>
+                        <span class="balance-value">R$ {{ "%.2f"|format(totais.saldo_atual if totais else 0) }}</span>
+                    </div>
+                    <span class="badge bg-success">ABERTO</span>
+                </div>
+                
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ session.user_nome }}</span>
+                    <span class="text-muted">•</span>
+                    <span>{{ session.turno }}</span>
+                    <span class="text-muted">•</span>
+                    <span>{{ session.data }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container mt-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- PAGE CONTENT -->
+        <div class="container-fluid py-4">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+    <!-- LOGIN PAGE -->
+    {% block login_content %}{% endblock %}
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

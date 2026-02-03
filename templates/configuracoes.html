@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Configurações - Sistema de Caixa{% endblock %}
+{% block content %}
+
+<!-- USUÁRIOS -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-users me-2"></i>Usuários / Operadores</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('novo_usuario') }}" class="mb-4">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">Nome do Operador</label>
+                    <input type="text" class="form-control" name="nome" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Senha</label>
+                    <input type="password" class="form-control" name="senha" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Perfil</label>
+                    <select class="form-select" name="perfil">
+                        <option value="OPERADOR">Operador</option>
+                        <option value="ADMIN">Administrador</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="acesso_dashboard" id="dash" checked>
+                        <label class="form-check-label" for="dash">Dashboard</label>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="acesso_configuracoes" id="config">
+                        <label class="form-check-label" for="config">Config</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Adicionar Usuário</button>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Nome</th><th>Perfil</th><th>Dashboard</th><th>Config</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for user in usuarios %}
+                    <tr>
+                        <td>{{ user.nome }}</td>
+                        <td><span class="badge bg-info">{{ user.perfil }}</span></td>
+                        <td>{% if user.acesso_dashboard %}<i class="fas fa-check text-success"></i>{% endif %}</td>
+                        <td>{% if user.acesso_configuracoes %}<i class="fas fa-check text-success"></i>{% endif %}</td>
+                        <td>{% if user.ativo %}<span class="badge bg-success">Ativo</span>{% else %}<span class="badge bg-secondary">Inativo</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- FORMAS DE PAGAMENTO -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Formas de Pagamento</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('nova_forma_pagamento') }}" class="mb-3">
+            <div class="input-group">
+                <input type="text" class="form-control" name="nome" placeholder="Nome da forma de pagamento" required>
+                <button class="btn btn-success" type="submit">Adicionar</button>
+            </div>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+            {% for forma in formas_pagamento %}
+            <span class="badge bg-secondary">{{ forma.nome }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- BANDEIRAS -->
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Bandeiras de Cartão</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('nova_bandeira') }}" class="mb-3">
+            <div class="input-group">
+                <input type="text" class="form-control" name="nome" placeholder="Nome da bandeira" required>
+                <button class="btn btn-info text-white" type="submit">Adicionar</button>
+            </div>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+            {% for bandeira in bandeiras %}
+            <span class="badge bg-secondary">{{ bandeira.nome }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- CATEGORIAS DE DESPESA -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-folder me-2"></i>Categorias de Despesa</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('nova_categoria') }}" class="mb-3">
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="nome" placeholder="Nome da categoria" required>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="tipo" required>
+                        <option value="FIXA">Fixa</option>
+                        <option value="VARIAVEL">Variável</option>
+                        <option value="SAIDA">Saída</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-warning w-100" type="submit">Adicionar</button>
+                </div>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>Nome</th><th>Tipo</th></tr></thead>
+                <tbody>
+                    {% for cat in categorias %}
+                    <tr><td>{{ cat.nome }}</td><td><span class="badge bg-secondary">{{ cat.tipo }}</span></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MOTOBOYS -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-motorcycle me-2"></i>Motoboys</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('novo_motoboy') }}" class="mb-3">
+            <div class="row">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="nome" placeholder="Nome do motoboy" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="number" step="0.01" class="form-control" name="taxa_padrao" placeholder="Taxa padrão" value="5.00" required>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-dark w-100" type="submit">Adicionar</button>
+                </div>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead><tr><th>Nome</th><th>Taxa Padrão</th></tr></thead>
+                <tbody>
+                    {% for motoboy in motoboys %}
+                    <tr><td>{{ motoboy.nome }}</td><td>R$ {{ "%.2f"|format(motoboy.taxa_padrao) }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

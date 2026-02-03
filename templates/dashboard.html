@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Sistema de Caixa{% endblock %}
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">Período</label>
+                    <select class="form-select" name="periodo" onchange="this.form.submit()">
+                        <option value="today" {% if periodo == 'today' %}selected{% endif %}>Hoje</option>
+                        <option value="week" {% if periodo == 'week' %}selected{% endif %}>Esta Semana</option>
+                        <option value="month" {% if periodo == 'month' %}selected{% endif %}>Este Mês</option>
+                        <option value="custom" {% if periodo == 'custom' %}selected{% endif %}>Personalizado</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Data Início</label>
+                    <input type="date" class="form-control" name="data_inicio" value="{{ data_inicio }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Data Fim</label>
+                    <input type="date" class="form-control" name="data_fim" value="{{ data_fim }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-sync me-2"></i>Atualizar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- CARDS PRINCIPAIS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-success"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Total Receitas</div>
+                <div class="stat-value text-success">R$ {{ "%.2f"|format(metricas.total_receitas) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-danger"><i class="fas fa-arrow-down"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Total Despesas</div>
+                <div class="stat-value text-danger">R$ {{ "%.2f"|format(metricas.total_despesas) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary"><i class="fas fa-balance-scale"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Lucro Líquido</div>
+                <div class="stat-value" style="color: {% if metricas_avancadas.lucratividade >= 0 %}#38a169{% else %}#e53e3e{% endif %}">R$ {{ "%.2f"|format(metricas_avancadas.lucratividade) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon bg-info"><i class="fas fa-percentage"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">Margem de Lucro</div>
+                <div class="stat-value">{{ "%.1f"|format(metricas_avancadas.margem_lucro) }}%</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CARDS SECUNDÁRIOS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="stat-card-sm">
+            <div class="stat-label">Ticket Médio</div>
+            <div class="stat-value-sm">R$ {{ "%.2f"|format(metricas.ticket_medio) }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card-sm">
+            <div class="stat-label">Ticket Mesa</div>
+            <div class="stat-value-sm">R$ {{ "%.2f"|format(metricas_avancadas.ticket_medio_mesa) }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card-sm">
+            <div class="stat-label">Ticket Delivery</div>
+            <div class="stat-value-sm">R$ {{ "%.2f"|format(metricas_avancadas.ticket_medio_delivery) }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card-sm bg-warning text-white">
+            <div class="stat-label">Contas Assinadas</div>
+            <div class="stat-value-sm">R$ {{ "%.2f"|format(metricas_avancadas.contas_assinadas) }}</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card-sm bg-info text-white">
+            <div class="stat-label">Notas Fiscais</div>
+            <div class="stat-value-sm">{{ "%.1f"|format(metricas_avancadas.percentual_notas) }}%</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card-sm bg-danger text-white">
+            <div class="stat-label">Sangrias</div>
+            <div class="stat-value-sm">R$ {{ "%.2f"|format(metricas_avancadas.total_sangrias) }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- GRÁFICOS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Formas de Pagamento</h6></div>
+            <div class="card-body"><canvas id="chartPagamentos" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Vendas por Turno</h6></div>
+            <div class="card-body"><canvas id="chartTurnos" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Despesas por Categoria</h6></div>
+            <div class="card-body"><canvas id="chartDespesas" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">Taxas por Motoboy</h6></div>
+            <div class="card-body"><canvas id="chartMotoboys" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- TABELA HISTÓRICO -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0">Histórico de Caixas</h5>
+        <a href="{{ url_for('admin_caixas') }}" class="btn btn-sm btn-primary">Gerenciar</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Data</th><th>Turno</th><th>Operador</th><th>Receitas</th><th>Despesas</th><th>Saldo</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for caixa in caixas %}
+                <tr>
+                    <td>{{ caixa.data.strftime('%d/%m/%Y') }}</td>
+                    <td>{{ caixa.turno }}</td>
+                    <td>{{ caixa.operador.nome }}</td>
+                    <td class="text-success">R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</td>
+                    <td class="text-danger">R$ 0,00</td>
+                    <td>R$ {{ "%.2f"|format(caixa.saldo_final if caixa.saldo_final else 0) }}</td>
+                    <td><span class="badge {% if caixa.status == 'ABERTO' %}bg-success{% else %}bg-secondary{% endif %}">{{ caixa.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('chartPagamentos'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ metricas.formas_pagamento.keys()|list|tojson }},
+        datasets: [{data: {{ metricas.formas_pagamento.values()|list|tojson }}, backgroundColor: ['#28a745', '#007bff', '#6f42c1', '#fd7e14', '#20c997']}]
+    }
+});
+
+new Chart(document.getElementById('chartTurnos'), {
+    type: 'bar',
+    data: {
+        labels: ['Manhã', 'Tarde', 'Noite'],
+        datasets: [{data: [{{ metricas_avancadas.vendas_por_turno.MANHÃ }}, {{ metricas_avancadas.vendas_por_turno.TARDE }}, {{ metricas_avancadas.vendas_por_turno.NOITE }}], backgroundColor: ['#ffc107', '#fd7e14', '#6f42c1']}]
+    }
+});
+
+new Chart(document.getElementById('chartDespesas'), {
+    type: 'pie',
+    data: {
+        labels: {{ metricas.despesas_categoria.keys()|list|tojson }},
+        datasets: [{data: {{ metricas.despesas_categoria.values()|list|tojson }}, backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#28a745']}]
+    }
+});
+
+const motoboysData = {{ metricas_avancadas.motoboys_taxas|tojson }};
+new Chart(document.getElementById('chartMotoboys'), {
+    type: 'bar',
+    data: {
+        labels: Object.keys(motoboysData),
+        datasets: [{data: Object.keys(motoboysData).map(m => motoboysData[m].total), backgroundColor: '#20c997'}]
+    }
+});
+</script>
+{% endblock %}

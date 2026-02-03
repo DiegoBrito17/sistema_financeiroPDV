@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Fechar Caixa{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-warning shadow-lg">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-lock me-2"></i>
+                        Fechar Caixa - {{ caixa.turno }} - {{ caixa.data.strftime('%d/%m/%Y') }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Atenção!</strong> Ao confirmar o fechamento, este caixa será finalizado e não poderá mais receber lançamentos.
+                        Confira atentamente todos os valores antes de prosseguir.
+                    </div>
+                    
+                    <!-- INFORMAÇÕES DO CAIXA -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-calendar fa-2x text-primary mb-2"></i>
+                                    <h6>Data</h6>
+                                    <h5>{{ caixa.data.strftime('%d/%m/%Y') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                    <h6>Turno</h6>
+                                    <h5>{{ caixa.turno }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user fa-2x text-success mb-2"></i>
+                                    <h6>Operador</h6>
+                                    <h5>{{ caixa.operador.nome }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-secondary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-hourglass-half fa-2x text-secondary mb-2"></i>
+                                    <h6>Tempo Aberto</h6>
+                                    <h5>{{ ((now() - caixa.hora_abertura).seconds // 3600) }}h {{ ((now() - caixa.hora_abertura).seconds % 3600) // 60 }}min</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- RESUMO FINANCEIRO -->
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-arrow-up me-2"></i>Entradas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td><strong>Saldo Inicial:</strong></td>
+                                            <td class="text-end"><h5 class="text-success mb-0">R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</h5></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Vendas Loja:</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(totais.vendas_loja) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Delivery:</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(totais.vendas_delivery) }}</td>
+                                        </tr>
+                                        <tr class="table-success">
+                                            <td><strong>Total Vendas:</strong></td>
+                                            <td class="text-end"><strong>R$ {{ "%.2f"|format(totais.total_vendas) }}</strong></td>
+                                        </tr>
+                                    </table>
+                                    
+                                    <h6 class="mt-3 mb-2">Formas de Pagamento:</h6>
+                                    <table class="table table-sm">
+                                        <tr><td>💵 Dinheiro:</td><td class="text-end">R$ {{ "%.2f"|format(totais.dinheiro) }}</td></tr>
+                                        <tr><td>💳 Crédito:</td><td class="text-end">R$ {{ "%.2f"|format(totais.credito) }}</td></tr>
+                                        <tr><td>💳 Débito:</td><td class="text-end">R$ {{ "%.2f"|format(totais.debito) }}</td></tr>
+                                        <tr><td>📱 PIX:</td><td class="text-end">R$ {{ "%.2f"|format(totais.pix) }}</td></tr>
+                                        <tr><td>🌐 Online:</td><td class="text-end">R$ {{ "%.2f"|format(totais.online) }}</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-danger text-white">
+                                    <h5 class="mb-0"><i class="fas fa-arrow-down me-2"></i>Saídas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td>Despesas Fixas:</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(totais.despesas_fixas) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Despesas Variáveis:</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(totais.despesas_variaveis) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Saídas:</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(totais.despesas_saidas) }}</td>
+                                        </tr>
+                                        <tr class="table-danger">
+                                            <td><strong>Total Despesas:</strong></td>
+                                            <td class="text-end"><strong>R$ {{ "%.2f"|format(totais.despesas) }}</strong></td>
+                                        </tr>
+                                    </table>
+                                    
+                                    <h6 class="mt-3 mb-2">Sangrias:</h6>
+                                    <table class="table table-sm">
+                                        {% for sangria in caixa.sangrias %}
+                                        <tr>
+                                            <td>{{ sangria.motivo }}</td>
+                                            <td class="text-end">R$ {{ "%.2f"|format(sangria.valor) }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        <tr class="table-warning">
+                                            <td><strong>Total Sangrias:</strong></td>
+                                            <td class="text-end"><strong>R$ {{ "%.2f"|format(totais.sangrias) }}</strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SALDO FINAL -->
+                    <div class="card border-primary shadow-lg">
+                        <div class="card-header bg-primary text-white text-center">
+                            <h4 class="mb-0"><i class="fas fa-calculator me-2"></i>CÁLCULO DO SALDO FINAL</h4>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-lg table-bordered">
+                                <tbody>
+                                    <tr class="table-info">
+                                        <td width="70%"><strong>Saldo Inicial:</strong></td>
+                                        <td width="30%" class="text-end"><h5 class="mb-0">R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</h5></td>
+                                    </tr>
+                                    <tr class="table-success">
+                                        <td><strong>+ Total Vendas (Entradas):</strong></td>
+                                        <td class="text-end"><h5 class="mb-0 text-success">+ R$ {{ "%.2f"|format(totais.total_vendas) }}</h5></td>
+                                    </tr>
+                                    <tr class="table-danger">
+                                        <td><strong>- Total Despesas:</strong></td>
+                                        <td class="text-end"><h5 class="mb-0 text-danger">- R$ {{ "%.2f"|format(totais.despesas) }}</h5></td>
+                                    </tr>
+                                    <tr class="table-warning">
+                                        <td><strong>- Total Sangrias:</strong></td>
+                                        <td class="text-end"><h5 class="mb-0 text-warning">- R$ {{ "%.2f"|format(totais.sangrias) }}</h5></td>
+                                    </tr>
+                                    <tr style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
+                                        <td><h4 class="mb-0"><i class="fas fa-equals me-2"></i>SALDO FINAL DO CAIXA:</h4></td>
+                                        <td class="text-end"><h3 class="mb-0">R$ {{ "%.2f"|format(totais.saldo_final) }}</h3></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- ESTATÍSTICAS -->
+                    <div class="row mt-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card bg-primary text-white text-center p-3 rounded">
+                                <i class="fas fa-receipt fa-2x mb-2"></i>
+                                <h6>Total Transações</h6>
+                                <h4>{{ caixa.vendas|length + caixa.deliveries|length }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-success text-white text-center p-3 rounded">
+                                <i class="fas fa-file-invoice fa-2x mb-2"></i>
+                                <h6>Notas Fiscais</h6>
+                                <h4>R$ {{ "%.2f"|format(totais.notas_fiscais) }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-info text-white text-center p-3 rounded">
+                                <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                                <h6>Vendas Loja</h6>
+                                <h4>{{ caixa.vendas|length }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-warning text-white text-center p-3 rounded">
+                                <i class="fas fa-motorcycle fa-2x mb-2"></i>
+                                <h6>Deliveries</h6>
+                                <h4>{{ caixa.deliveries|length }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AÇÕES -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="{{ url_for('vendas') }}" class="btn btn-secondary btn-lg w-100 mb-2">
+                                <i class="fas fa-arrow-left me-2"></i>Voltar sem Fechar
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <form method="POST" action="{{ url_for('confirmar_fechamento') }}" onsubmit="return confirmarFechamento()">
+                                <button type="submit" class="btn btn-danger btn-lg w-100 mb-2">
+                                    <i class="fas fa-lock me-2"></i>Confirmar Fechamento
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- BOTÃO IMPRIMIR PDF -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <a href="{{ url_for('admin_gerar_pdf_caixa', caixa_id=caixa.id) }}" 
+                               class="btn btn-success btn-lg w-100" 
+                               target="_blank">
+                                <i class="fas fa-file-pdf me-2"></i>
+                                IMPRIMIR RELATÓRIO EM PDF
+                                <small class="d-block mt-1">(Você pode imprimir antes ou depois de fechar)</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarFechamento() {
+    return confirm(
+        '⚠️ ATENÇÃO!\n\n' +
+        'Você está prestes a FECHAR este caixa.\n\n' +
+        'Após o fechamento:\n' +
+        '✓ Não será possível adicionar mais vendas\n' +
+        '✓ Não será possível adicionar mais despesas\n' +
+        '✓ O saldo final será fixado em: R$ {{ "%.2f"|format(totais.saldo_final) }}\n\n' +
+        'Você confirma o FECHAMENTO?'
+    );
+}
+</script>
+
+<style>
+.stat-card {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Gerenciar Caixas - Admin{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-cash-register me-2"></i>Gerenciar Todos os Caixas</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <form method="GET" class="row g-2">
+                <div class="col-md-3">
+                    <select class="form-select" name="status" onchange="this.form.submit()">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Todos</option>
+                        <option value="aberto" {% if status_filter == 'aberto' %}selected{% endif %}>Abertos</option>
+                        <option value="fechado" {% if status_filter == 'fechado' %}selected{% endif %}>Fechados</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Data</th><th>Turno</th><th>Operador</th><th>Status</th><th>Saldo Inicial</th><th>Saldo Final</th><th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for caixa in caixas.items %}
+                    <tr>
+                        <td>{{ caixa.id }}</td>
+                        <td>{{ caixa.data.strftime('%d/%m/%Y') }}</td>
+                        <td><span class="badge bg-info">{{ caixa.turno }}</span></td>
+                        <td>{{ caixa.operador.nome }}</td>
+                        <td><span class="badge {% if caixa.status == 'ABERTO' %}bg-success{% else %}bg-secondary{% endif %}">{{ caixa.status }}</span></td>
+                        <td>R$ {{ "%.2f"|format(caixa.saldo_inicial) }}</td>
+                        <td>R$ {{ "%.2f"|format(caixa.saldo_final if caixa.saldo_final else 0) }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_visualizar_caixa', caixa_id=caixa.id) }}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i> Ver</a>
+                            <a href="{{ url_for('admin_editar_caixa', caixa_id=caixa.id) }}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Editar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Paginação -->
+        {% if caixas.has_prev or caixas.has_next %}
+        <nav>
+            <ul class="pagination">
+                <li class="page-item {% if not caixas.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ caixas.prev_num }}&status={{ status_filter }}">Anterior</a>
+                </li>
+                <li class="page-item active"><span class="page-link">{{ caixas.page }}</span></li>
+                <li class="page-item {% if not caixas.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="?page={{ caixas.next_num }}&status={{ status_filter }}">Próxima</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
